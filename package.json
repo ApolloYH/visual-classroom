@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "可视化课堂全景版 · 大语言模型 / 计算机视觉 / 408 交互式教学可视化资源站",
+  "description": "视界课 · VisioLab — 大语言模型 / 计算机视觉 / 408 交互式可视化学习平台",
   "scripts": {
     "dev": "npx http-server public -p 4173 -c-1",
     "check": "node scripts/check.mjs",

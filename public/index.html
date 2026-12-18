@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>可视化课堂全景版 · 大语言模型 / 计算机视觉 / 408</title>
-  <meta name="description" content="大语言模型、计算机视觉与计算机基础（408）交互式可视化资源导航、模型架构图谱、LLM 演进时间线与离线动手实验。">
+  <title>视界课 · VisioLab — 大语言模型 / 计算机视觉 / 408</title>
+  <meta name="description" content="视界课（VisioLab）：面向大语言模型、计算机视觉与计算机基础（408）的交互式可视化资源导航、模型架构图谱、LLM 演进时间线与离线动手实验。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="可视化课堂全景版 · LLM / CV / 408">
-  <meta property="og:description" content="精选 630+ 交互式教学可视化资源、3500+ 模型架构图谱与 11 个动手交互实验。">
+  <meta property="og:title" content="视界课 · VisioLab — LLM / CV / 408 交互式可视化平台">
+  <meta property="og:description" content="精选 633 项交互式可视化资源、3,571 页模型架构图谱与 11 个内置动手交互实验。">
   <meta property="og:url" content="https://learn.yh521.top/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -15,14 +15,42 @@
 <body>
 <header id="roof">
   <div class="container">
-    <button class="brand" type="button" onclick="home()" aria-label="可视化课堂首页">
-      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <path d="M2 24.4 20 34l18-9.6v4L20 38 2 28.4z" fill="#2446C9"/>
-        <path d="M2 17.5 20 27l18-9.5v4.3L20 31.2 2 21.8z" fill="#3B62EB"/>
-        <path d="M20 2 38 11.4 20 21 2 11.4z" fill="#5D84FF"/>
-        <path d="M20 6 31 11.7 20 17.4 9 11.7z" fill="#A6C1FF" opacity=".5"/>
+    <button class="brand" type="button" onclick="home()" aria-label="视界课首页">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="vl-bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0f1c5c"/>
+            <stop offset="50%" stop-color="#2245d6"/>
+            <stop offset="100%" stop-color="#3562f4"/>
+          </linearGradient>
+          <radialGradient id="vl-aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 14) rotate(132) scale(40)">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="vl-left" x1="16" y1="19" x2="33" y2="49" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#dce8ff"/>
+          </linearGradient>
+          <linearGradient id="vl-right" x1="30" y1="49" x2="49" y2="18" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22b8ff"/>
+            <stop offset="55%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#ecfeff"/>
+          </linearGradient>
+          <radialGradient id="vl-orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 23) scale(11)">
+            <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vl-bg)"/>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vl-aura)"/>
+        <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="15.4" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle cx="32" cy="23.5" r="11" fill="url(#vl-orb)"/>
+        <path d="M18 20L32 46.5" stroke="url(#vl-left)" stroke-width="8.4" stroke-linecap="round"/>
+        <path d="M32 46.5L39 33.2" stroke="#10257a" stroke-opacity="0.28" stroke-width="9.4" stroke-linecap="round"/>
+        <path d="M32 46.5L46 20" stroke="url(#vl-right)" stroke-width="8.4" stroke-linecap="round"/>
+        <circle cx="32" cy="22.5" r="4.3" fill="#ffffff"/>
       </svg>
-      可视化课堂
+      <span>视界课</span><small class="brand-sub">VisioLab</small>
     </button>
     <nav id="tabs" aria-label="主导航"></nav>
     <div class="global-search" role="search">
@@ -50,16 +78,16 @@
 
 <main class="container">
   <div id="app">
-    <div class="boot-state" role="status" aria-live="polite">正在加载可视化资源目录…</div>
+    <div class="boot-state" role="status" aria-live="polite">正在加载视界课资源目录…</div>
   </div>
   <noscript>
-    <div class="boot-state">可视化课堂需要启用 JavaScript 才能加载资源目录、模型图谱与交互实验。</div>
+    <div class="boot-state">视界课（VisioLab）需要启用 JavaScript 才能加载资源目录、模型图谱与交互实验。</div>
   </noscript>
 </main>
 
 <footer id="foot" class="container noPrint">
   <div class="foot-row">
-    <span>可视化课堂全景版 · 大语言模型 / 计算机视觉 / 计算机基础（408）</span>
+    <span>视界课 · VisioLab — 大语言模型 / 计算机视觉 / 计算机基础（408）</span>
     <span>所有外部演示版权归原站作者所有 · <a href="#cat=全部">全部资源</a> · <a href="#atlas">模型图谱</a> · <a href="#labs/0">动手操作</a></span>
   </div>
 </footer>

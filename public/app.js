@@ -1251,8 +1251,8 @@ function flash(t){$('notice').hidden=false;$('notice').textContent=t;clearTimeou
 function header(ey,t){return `<section id="guide"><div class="eyebrow">${ey}</div><h2>${t}</h2></section>`}
 function downloadList(book){
 let s,fn
-if(book){s='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>课堂书签</TITLE><H1>课堂书签</H1>\n<DL><p>\n<DT><H3>可视化课堂</H3>\n<DL><p>\n'+resultList.map(r=>`<DT><A HREF="${esc(r.u)}">${esc(r.t+' · '+r.n)}</A>`).join('\n')+'\n</DL><p>\n</DL><p>';fn='课堂书签.html'}
-else{s='\uFEFF'+[['方向','主题','资源名称','网址','形式','语言','演示建议','使用说明'],...resultList.map(r=>[r.g,r.t,r.n,r.u,r.m,r.l,r.d,r.a])].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');fn='课堂资源.csv'}
+if(book){s='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>视界课 · 书签</TITLE><H1>视界课 · VisioLab 书签</H1>\n<DL><p>\n<DT><H3>视界课 · VisioLab</H3>\n<DL><p>\n'+resultList.map(r=>`<DT><A HREF="${esc(r.u)}">${esc(r.t+' · '+r.n)}</A>`).join('\n')+'\n</DL><p>\n</DL><p>';fn='视界课书签.html'}
+else{s='\uFEFF'+[['方向','主题','资源名称','网址','形式','语言','演示建议','使用说明'],...resultList.map(r=>[r.g,r.t,r.n,r.u,r.m,r.l,r.d,r.a])].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');fn='视界课资源.csv'}
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:book?'text/html;charset=utf-8':'text/csv;charset=utf-8'}));a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function link(id,name='',cls=''){if(id[0]=='@'){let k=+id.slice(1);return `<button class="minilink" onclick="openLab(${k})">离线 · ${labnames[k]}</button>`}

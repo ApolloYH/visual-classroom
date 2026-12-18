@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="可视化课堂 Logo" width="84" height="84" />
+<img src="public/favicon.svg" alt="视界课 VisioLab Logo" width="88" height="88" />
 
-# 可视化课堂 · Visual Classroom
+# 视界课 · VisioLab
 
-**把抽象的 AI 与计算机核心原理，变成看得见、摸得着的交互式课堂。**
+**让抽象的 AI 与计算机核心原理，成为看得见、调得动的交互式视界。**
 
 面向 **大语言模型（LLM）**、**计算机视觉（CV）** 与 **计算机基础（408）** 的一站式交互式可视化图谱与在线实验室。
 
@@ -39,7 +39,7 @@
 2. **点开前不知道看什么**：只列一排外链很难快速判断交互方式、语言与课堂切入点。
 3. **关键机制缺“顺手可调”的演示板**：讲到因果掩码、Top-k/Top-p 采样、Belady 异常、GBN/SR 重传或 Gated DeltaNet 记忆改写时，需要打开就能拖拽参数、支持全屏投屏的原生实验板。
 
-**可视化课堂（Visual Classroom）** 为此而生：把 **633 项高质量交互演示**、**3,571 页模型架构图谱**、**21 个 LLM 演进节点** 与 **11 个开箱即用的交互实验室** 整合进一个轻量、极速、零广告的开放学习站点。
+**视界课（VisioLab）** 为此而生：把 **633 项高质量交互演示**、**3,571 页模型架构图谱**、**21 个 LLM 演进节点** 与 **11 个开箱即用的交互实验室** 整合进一个轻量、极速、零广告的开放学习站点。
 
 > 🌐 **立即体验**：**[https://learn.yh521.top](https://learn.yh521.top)**
 
@@ -153,6 +153,6 @@ npm run check
 
 如果这个项目帮到了你的学习或备课，欢迎点一颗 ⭐ **Star** 支持！
 
-**[立即打开可视化课堂 → learn.yh521.top](https://learn.yh521.top)**
+**[立即打开视界课 · VisioLab → learn.yh521.top](https://learn.yh521.top)**
 
 </div>
