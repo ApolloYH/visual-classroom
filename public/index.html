@@ -10,7 +10,7 @@
   <meta property="og:description" content="精选 633 项交互式可视化资源、3,571 页模型架构图谱与 11 个内置动手交互实验。">
   <meta property="og:url" content="https://learn.yh521.top/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header id="roof">
@@ -57,6 +57,10 @@
         <button id="erase" type="button" hidden onclick="clearSearch()" aria-label="清空搜索"><svg viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" stroke-width="1.7"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
         <kbd aria-hidden="true">/</kbd>
       </div>
+      <button class="submit-btn" type="button" onclick="openSubmitModal()" aria-label="推荐新的可视化资源" title="推荐新的可视化资源">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>推荐</span>
+      </button>
       <a class="repo-link" href="https://github.com/ApolloYH/visual-classroom" target="_blank" rel="noopener noreferrer" aria-label="访问 GitHub 仓库" title="GitHub 开源仓库">
         <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
       </a>
@@ -65,6 +69,59 @@
 </header>
 
 <dialog id="reader" aria-labelledby="readtitle"></dialog>
+
+<dialog id="submitDialog" aria-labelledby="submitHeading">
+  <div class="dialog-top">
+    <span class="sub-eyebrow">COMMUNITY · 社区共建</span>
+    <button type="button" aria-label="关闭推荐窗口" onclick="$('submitDialog').close()"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  </div>
+  <h2 id="submitHeading">推荐优质可视化资源</h2>
+  <p class="rd-source">发现好用的 LLM / CV / 408 交互演示？提交后将存入社区清单，审核通过即合入主目录。</p>
+  <form id="submitForm" onsubmit="submitResource(event)">
+    <div class="form-grid">
+      <label class="field"><span>资源名称 *</span><input name="title" required minlength="2" maxlength="60" placeholder="例如：RoPE 旋转位置编码交互演示"></label>
+      <label class="field"><span>网址 URL *</span><input name="url" type="url" required maxlength="300" placeholder="https://example.com/..."></label>
+      <label class="field"><span>所属学科 *</span>
+        <select name="category" required>
+          <option value="现代模型">现代模型</option>
+          <option value="语言模型">语言模型基础</option>
+          <option value="训练与推理">训练与推理</option>
+          <option value="计算机视觉">视觉基础与架构</option>
+          <option value="生成与多模态">生成与多模态</option>
+          <option value="数据结构">数据结构</option>
+          <option value="组成原理">计算机组成原理</option>
+          <option value="操作系统">操作系统</option>
+          <option value="计算机网络">计算机网络</option>
+          <option value="机器学习">机器学习</option>
+          <option value="算法拓展">算法拓展</option>
+          <option value="前沿方向">前沿方向</option>
+          <option value="教学素材">教学素材</option>
+        </select>
+      </label>
+      <label class="field"><span>语言</span>
+        <select name="language">
+          <option value="英">英文</option>
+          <option value="中">中文</option>
+          <option value="中英">中英双语</option>
+        </select>
+      </label>
+    </div>
+    <label class="field"><span>推荐理由 / 演示看点 *</span><textarea name="description" required minlength="6" maxlength="260" rows="2" placeholder="一句话说明这个页面最值得上手交互的亮点…"></textarea></label>
+    <div class="form-foot">
+      <label class="field inline-field"><span>署名（选填）</span><input name="submitter" maxlength="30" placeholder="GitHub ID 或昵称"></label>
+      <input name="website" class="sr-text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button id="submitBtn" class="mainAction" type="submit">提交推荐</button>
+    </div>
+    <p id="submitMsg" class="form-msg" role="status" aria-live="polite" hidden></p>
+  </form>
+  <section class="recent-subs">
+    <div class="recent-head">
+      <h3>社区最新推荐</h3>
+      <span id="subCount"></span>
+    </div>
+    <div id="recentSubList" class="sub-list"></div>
+  </section>
+</dialog>
 
 <dialog id="categoryDialog" aria-labelledby="categoryHeading">
   <div class="cat-head">
@@ -90,13 +147,13 @@
 <footer id="foot" class="container noPrint">
   <div class="foot-row">
     <span>视界课 · VisioLab — 大语言模型 / 计算机视觉 / 计算机基础（408）</span>
-    <span>所有外部演示版权归原站作者所有 · <a href="#cat=全部">全部资源</a> · <a href="#atlas">模型图谱</a> · <a href="#labs/0">动手操作</a> · <a href="https://github.com/ApolloYH/visual-classroom" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+    <span>所有外部演示版权归原站作者所有 · <a href="#cat=全部">全部资源</a> · <a href="#atlas">模型图谱</a> · <a href="#labs/0">动手操作</a> · <button type="button" class="foot-link" onclick="openSubmitModal()">推荐资源</button> · <a href="https://github.com/ApolloYH/visual-classroom" target="_blank" rel="noopener noreferrer">GitHub</a></span>
   </div>
 </footer>
 
 <button id="backTop" type="button" hidden class="noPrint" aria-label="回到页首" title="回到页首" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <div id="notice" hidden role="status"></div>
 
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>

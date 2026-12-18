@@ -609,7 +609,7 @@ function resRow(r,idx=99){
  return `<article class="resource">
  <a class="resource-open" href="${esc(r.u)}"${ext} aria-label="${heading}，在新标签页打开" aria-describedby="summary-${esc(r.id)}">
  ${cardArt(r,idx<3)}<div class="resText"><h3>${heading} ${ico('launch',16)}</h3><p id="summary-${esc(r.id)}">${esc(brief[r.id]||r.d)}</p></div></a>
- <div class="resMeta"><span>${mediaName(r.m)}</span><i></i><span>${showLang(r.l)}</span><button aria-label="查看${heading}的详情" onclick="detail(${attr(r.id)})">详情 ${ico('right',13)}</button></div>
+ <div class="resMeta"><span>${mediaName(r.m)}</span><i></i><span>${showLang(r.l)}</span>${likeButton(r.id)}<button aria-label="查看${heading}的详情" onclick="detail(${attr(r.id)})">详情 ${ico('right',13)}</button></div>
  </article>`
 }
 function pageEntries(rows){
@@ -644,7 +644,9 @@ const paths={
  export:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
  play:'M9 7 17 12 9 17zM22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
  cursor:'m4 3 16 7-7 2 5 6-3 2-5-6-2 7L4 3Z',
- check:'M4 12l5 5L20 6', bookmark:'M5 3h14v18l-7-5-7 5z'
+ check:'M4 12l5 5L20 6', bookmark:'M5 3h14v18l-7-5-7 5z',
+ heart:'M12 20.5s-7.5-4.7-9.2-9C1.5 8.1 3.7 4.8 7.1 4.8c2 0 3.7 1.1 4.9 2.7 1.2-1.6 2.9-2.7 4.9-2.7 3.4 0 5.6 3.3 4.3 6.7-1.7 4.3-9.2 9-9.2 9Z',
+ flame:'M12 2.5c1.2 3.1 4.8 4.9 4.8 9.2a4.8 4.8 0 1 1-9.6 0c0-1.6.6-3 1.4-4.2.2 1.4 1 2.2 1.8 2.4-.5-2.6.2-5.4 1.6-7.4Z'
 }
 function ico(k,n=18){return `<svg class="icon" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`}
 const groups=[
@@ -673,7 +675,116 @@ const picks={
 // picks group aggregation runs in initCatalog()
 const chipLabels={'三维拆解与架构对照':'三维与架构','混合专家 MoE':'MoE','Qwen 系列':'Qwen','DeepSeek 系列':'DeepSeek','线性注意力与门控':'线性注意力','Llama 与 GPT-OSS':'Llama / GPT-OSS','Gemma 与循环架构':'Gemma','Kimi、GLM 与 MiniMax':'Kimi / GLM / MiniMax','卷积、池化与感受野':'卷积与池化','像素、滤波与传统特征':'像素与滤波','数据增广与迁移学习':'数据增广','目标检测与评估':'目标检测','分割与姿态估计':'分割与姿态','自注意力与多头注意力':'自注意力','RNN、LSTM 与 GRU':'循环网络','分词、词元与 BPE':'分词与词元','模型发展与全景图':'模型发展','统计与神经语言模型':'统计语言模型'}
 const focusOrder=['三维拆解与架构对照','Qwen 系列','DeepSeek 系列','混合专家 MoE','线性注意力与门控','Llama 与 GPT-OSS']
-let topic='',page=1,view='grid',filtersOpen=false,expandTopics=false,atlasPage=1,searchPrev=null
+let topic='',page=1,view='grid',filtersOpen=false,expandTopics=false,atlasPage=1,searchPrev=null,sortByHot=false
+let likeCounts={},likedSet=new Set(),likesReady=false
+function getVisitorId(){
+ try{
+  let id=localStorage.getItem('visiolab_vid')
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('visiolab_vid',id)}
+  return id
+ }catch{return 'anon'}
+}
+function likeButton(id,full=false){
+ const liked=likedSet.has(id),cnt=likeCounts[id]||0
+ return `<button type="button" class="like-btn ${liked?'liked':''}" data-like="${esc(id)}" aria-pressed="${liked}" aria-label="${liked?'取消点赞':'点赞推荐'}，当前 ${cnt} 赞" title="${liked?'已点赞（点击取消）':'觉得好用？点个赞'}" onclick="toggleLike(${attr(id)})">${ico('heart',full?15:13)}<span>${full?(cnt?cnt+' 赞':'点赞推荐'):(cnt||'')}</span></button>`
+}
+function syncLikeButtons(id){
+ const liked=likedSet.has(id),cnt=likeCounts[id]||0
+ document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`).forEach(btn=>{
+  const full=btn.closest('.rd-buttons')!==null
+  btn.classList.toggle('liked',liked)
+  btn.setAttribute('aria-pressed',String(liked))
+  btn.setAttribute('aria-label',`${liked?'取消点赞':'点赞推荐'}，当前 ${cnt} 赞`)
+  const sp=btn.querySelector('span')
+  if(sp)sp.textContent=full?(cnt?cnt+' 赞':'点赞推荐'):(cnt||'')
+ })
+}
+function loadLikes(){
+ fetch('/api/likes',{headers:{'x-visitor-id':getVisitorId()}})
+  .then(r=>r.ok?r.json():null)
+  .then(data=>{
+   if(!data||!data.counts)return
+   likeCounts=data.counts
+   likedSet=new Set(data.mine||[])
+   likesReady=true
+   if(screenID===0){
+    if(sortByHot)draw()
+    else document.querySelectorAll('[data-like]').forEach(el=>syncLikeButtons(el.dataset.like))
+   }
+  }).catch(()=>{})
+}
+async function toggleLike(id){
+ const wasLiked=likedSet.has(id),prevCount=likeCounts[id]||0
+ if(wasLiked){likedSet.delete(id);likeCounts[id]=Math.max(0,prevCount-1)}
+ else{likedSet.add(id);likeCounts[id]=prevCount+1}
+ syncLikeButtons(id)
+ try{
+  const res=await fetch('/api/likes/'+encodeURIComponent(id),{method:'POST',headers:{'x-visitor-id':getVisitorId()}})
+  if(!res.ok)throw new Error('HTTP '+res.status)
+  const data=await res.json()
+  if(data.liked)likedSet.add(id);else likedSet.delete(id)
+  likeCounts[id]=data.count
+  syncLikeButtons(id)
+ }catch{
+  if(wasLiked)likedSet.add(id);else likedSet.delete(id)
+  likeCounts[id]=prevCount
+  syncLikeButtons(id)
+  flash('点赞服务暂不可用，请稍后再试')
+ }
+}
+function toggleHotSort(){
+ sortByHot=!sortByHot;page=1;draw()
+ if(sortByHot&&!likesReady)loadLikes()
+}
+function openSubmitModal(){
+ const d=$('submitDialog')
+ if(!d)return
+ const form=$('submitForm'),msg=$('submitMsg')
+ if(msg)msg.hidden=true
+ if(form&&cat&&cat!=='全部'&&!groups.some(g=>g.id===cat)){
+  const sel=form.querySelector('select[name=category]')
+  if(sel&&[...sel.options].some(o=>o.value===cat))sel.value=cat
+ }
+ if(!d.open)d.showModal()
+ loadSubmissions()
+}
+async function loadSubmissions(){
+ const box=$('recentSubList'),cnt=$('subCount')
+ if(!box)return
+ box.innerHTML='<p class="sub">正在加载社区推荐…</p>'
+ try{
+  const res=await fetch('/api/submissions')
+  if(!res.ok)throw new Error('HTTP '+res.status)
+  const {submissions=[]}=await res.json()
+  if(cnt)cnt.textContent=submissions.length?`最近 ${submissions.length} 条`:'暂无投稿'
+  box.innerHTML=submissions.length?submissions.map(s=>`<div class="sub-item"><div class="sub-item-top"><a href="${esc(s.url)}"${ext}>${esc(s.title)} ${ico('launch',12)}</a><span class="sub-badge">${esc(s.category)} · ${showLang(s.language)}</span></div><p>${esc(s.description)}</p><small>${s.submitter?esc(s.submitter)+' 推荐 · ':''}${esc((s.created_at||'').slice(0,10))}</small></div>`).join(''):'<p class="sub">还没有社区投稿，欢迎成为第一位推荐者！</p>'
+ }catch{
+  if(cnt)cnt.textContent=''
+  box.innerHTML='<p class="sub">本地静态预览模式暂未连接社区数据库。</p>'
+ }
+}
+async function submitResource(e){
+ e.preventDefault()
+ const form=$('submitForm'),btn=$('submitBtn'),msg=$('submitMsg')
+ const fd=new FormData(form)
+ const payload=Object.fromEntries(fd.entries())
+ btn.disabled=true;btn.textContent='提交中…';msg.hidden=true;msg.classList.remove('err')
+ try{
+  const res=await fetch('/api/submissions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+  const data=await res.json().catch(()=>({}))
+  if(!res.ok)throw new Error(data.error||'提交失败，请检查表单内容')
+  form.reset()
+  msg.textContent='提交成功！已写入社区清单，感谢你的分享。'
+  msg.hidden=false
+  loadSubmissions()
+ }catch(err){
+  msg.textContent=err.message||'提交失败，请稍后重试'
+  msg.classList.add('err')
+  msg.hidden=false
+ }finally{
+  btn.disabled=false;btn.textContent='提交推荐'
+ }
+}
 const pageSize=12
 const navIcons={0:'grid',6:'atlas',2:'history',4:'lab'}
 const langs=['含中文','英文','中英双语','仅中文'],formats=['交互','动画','图解','实验','视频','工具','合集','素材','音频'],origins=['课堂','核心','补充','拓展']
@@ -874,7 +985,7 @@ function topicsBar(options){
 function toolbar(title,count){
  let n=[lang,medium,filterOrigin].filter(Boolean).length
  return `<div class="shelfrow"><div class="shelf-title">${categoryPicker(title)}<span id="categoryCount" aria-live="polite">${count} 项资源</span></div>
- <div class="shelftools"><button class="toggleFilter ${n||filtersOpen?'on':''}" title="筛选资源" aria-label="筛选资源" aria-expanded="${filtersOpen}" onclick="filtersOpen=!filtersOpen;draw()">${ico('tune',16)}<span>筛选</span>${n?' ('+n+')':''}</button>
+ <div class="shelftools"><button type="button" class="toggleFilter ${sortByHot?'on':''}" title="按社区点赞热度排序" aria-label="按社区点赞热度排序" aria-pressed="${sortByHot}" onclick="toggleHotSort()">${ico('flame',15)}<span>热度</span></button><button class="toggleFilter ${n||filtersOpen?'on':''}" title="筛选资源" aria-label="筛选资源" aria-expanded="${filtersOpen}" onclick="filtersOpen=!filtersOpen;draw()">${ico('tune',16)}<span>筛选</span>${n?' ('+n+')':''}</button>
  ${count?toolsBar():''}<div class="viewmode">${['grid','list'].map((m,i)=>`<button class="${view===m?'on':''}" aria-pressed="${view===m}" title="${i?'列表':'卡片'}视图" aria-label="${i?'列表':'卡片'}视图" onclick="switchView('${m}')">${ico(m,17)}</button>`).join('')}</div></div></div>
  ${filtersOpen?`<div class="filterrow">${dropdown('全部语言',lang,langs,'chooseFilter(0,this.value)')}${dropdown('全部形式',medium,formats,'chooseFilter(1,this.value)')}${dropdown('全部来源',filterOrigin,origins,'chooseFilter(2,this.value)')}<button onclick="resetFilters()">清空筛选</button></div>`:''}`
 }
@@ -892,7 +1003,7 @@ function detail(id){
  <h2 id="readtitle">${esc(r.t)}</h2><p class="rd-source">${esc(r.n)}</p>${readPlate(r)}<p class="rd-summary">${esc(r.d)}</p>
  ${r.x?.length?`<section class="rd-other"><h3>相关链接</h3>${r.x.map(([n,u])=>openURL(u,n,'xref')).join('')}</section>`:''}
  ${other.length?`<section class="rd-other"><h3>同一网站的其他讲解</h3>${other.map(x=>`<button onclick="detail(${attr(x.id)})">${esc(x.t)} ${ico('right',14)}</button>`).join('')}</section>`:''}
- <div class="rd-buttons">${nearby(r)}${openURL(r.u,'打开原站','mainAction')}</div>`
+ <div class="rd-buttons">${likeButton(r.id,true)}${nearby(r)}${openURL(r.u,'打开原站','mainAction')}</div>`
  if(!$('reader').open)$('reader').showModal()
  $('reader').scrollTop=0
 }
@@ -915,6 +1026,7 @@ function draw(){
  let source=topic?opts[topic]:cats[cat],valid=new Set(source)
  let rr=uniq([...(topic?[]:picks[cat]||[]),...source]).filter(k=>valid.has(k)).map(by).filter(r=>matchesFilters(r)&&matchesTerm(r,q))
  if(q&&clean(q)&&cat==='全部')rr.sort((a,b)=>Number(clean(b.t).includes(clean(q)))-Number(clean(a.t).includes(clean(q))))
+ if(sortByHot)rr.sort((a,b)=>(likeCounts[b.id]||0)-(likeCounts[a.id]||0))
  resultList=rr
  let related=modelsLoaded&&q&&cat==='全部'&&clean(q)?atlasMatches(q).length:0
  let suggest=q&&cat==='全部'&&clean(q)?(modelsLoaded?(related?`<button class="related" onclick="routeToAtlas()">${ico('atlas',16)} 模型图谱中另有 ${related.toLocaleString()} 项匹配结果 ${ico('arrow',15)}</button>`:''):`<button class="related" onclick="routeToAtlas()">${ico('atlas',16)} 在 3,500+ 模型图谱中继续搜索“${esc(q)}” ${ico('arrow',15)}</button>`):''
@@ -955,7 +1067,7 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('click',e=>{
  document.querySelectorAll('.exporter[open]').forEach(el=>{if(!el.contains(e.target))el.open=false})
- if(e.target===$('reader')){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()}
+ if(e.target===$('reader')||e.target===$('submitDialog')){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()}
 })
 
 
@@ -1407,6 +1519,7 @@ function initCatalog(data){
  picks['408']=uniq(['A8','A36','N11',...picks['408']])
  picks['全部']=[...picks['现代模型'].slice(0,3),...picks.CV.slice(0,3),...picks['408'].slice(0,3)]
  applyHash()
+ loadLikes()
 }
 
 fetch('data/catalog.json')

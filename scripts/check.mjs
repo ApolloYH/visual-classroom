@@ -26,6 +26,9 @@ for (const rel of requiredFiles) {
   const fp = path.join(pub, rel);
   assert(fs.existsSync(fp), `Missing required file: public/${rel}`);
 }
+for (const rootRel of ["src/worker.ts", "migrations/0001_init.sql", "cloudflare.config.ts", "vite.config.ts"]) {
+  assert(fs.existsSync(path.join(root, rootRel)), `Missing required project file: ${rootRel}`);
+}
 
 // 2. HTML shell size & zero base64 image bloat
 const html = fs.readFileSync(path.join(pub, "index.html"), "utf8");
