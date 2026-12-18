@@ -873,15 +873,22 @@ html:has(#atlasPicker[open]){overflow:hidden}
 .barpair i{background:var(--blue)}
 .exgrid span.active,.exrow i{background:var(--blue);color:#fff}
 .brand-sub{font:600 11.5px/1 ui-monospace,"SFMono-Regular",Menlo,monospace;letter-spacing:.04em;color:#3d5ec9;background:#edf2ff;border:1px solid #d7e2ff;border-radius:6px;padding:4px 7px;margin-left:2px}
-.roof-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.roof-right .global-search{margin-left:0}
+#tabs{margin-left:clamp(20px,3.2vw,56px)}
+.roof-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.roof-right .global-search{margin-left:0;width:clamp(190px,19vw,272px)}
 .repo-link{display:inline-flex;align-items:center;justify-content:center;width:39px;height:39px;border-radius:10px;border:1px solid #e2e6ef;background:#f6f7fb;color:#3a4660;flex-shrink:0}
 .repo-link:hover{color:var(--blue);border-color:#93a6ee;background:#edf2ff;text-decoration:none}
+@media(max-width:1030px){
+  #tabs{margin-left:18px;gap:16px}
+  .roof-right .global-search{width:180px}
+}
 @media(max-width:855px){
+  #tabs{margin-left:0}
   .roof-right{grid-column:2;grid-row:1;gap:7px}
+  .roof-right .global-search{width:clamp(150px,38vw,280px)}
   .repo-link{width:35px;height:35px;border-radius:9px}
 }
 @media(max-width:680px){
-  .roof-right .global-search{width:min(42vw,200px)}
+  .roof-right .global-search{width:min(40vw,190px)}
 }
 @media(max-width:440px){.brand-sub{display:none}}
