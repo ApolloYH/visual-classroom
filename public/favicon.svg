@@ -1,46 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="vl-bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0f1c5c"/>
-      <stop offset="50%" stop-color="#2245d6"/>
-      <stop offset="100%" stop-color="#3562f4"/>
+    <linearGradient id="vl-tl" x1="13.9" y1="11.8" x2="29.8" y2="20.9" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111966"/>
+      <stop offset="38%" stop-color="#1f3ec7"/>
+      <stop offset="100%" stop-color="#2c70f4"/>
     </linearGradient>
-    <radialGradient id="vl-aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 14) rotate(132) scale(40)">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="vl-left" x1="16" y1="19" x2="33" y2="49" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#dce8ff"/>
+    <linearGradient id="vl-tr" x1="50.1" y1="11.8" x2="26.0" y2="31.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121a6a"/>
+      <stop offset="38%" stop-color="#214ed6"/>
+      <stop offset="76%" stop-color="#2496f8"/>
+      <stop offset="100%" stop-color="#45e6ff"/>
     </linearGradient>
-    <linearGradient id="vl-right" x1="30" y1="49" x2="49" y2="18" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22b8ff"/>
-      <stop offset="55%" stop-color="#7dd3fc"/>
-      <stop offset="100%" stop-color="#ecfeff"/>
+    <linearGradient id="vl-r" x1="37.3" y1="52.2" x2="55.4" y2="11.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141e78"/>
+      <stop offset="36%" stop-color="#214ad1"/>
+      <stop offset="74%" stop-color="#2396f6"/>
+      <stop offset="100%" stop-color="#4beaff"/>
     </linearGradient>
-    <radialGradient id="vl-orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 23) scale(11)">
-      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="vl-l" x1="8.6" y1="11.8" x2="37.3" y2="52.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b3cc7"/>
+      <stop offset="42%" stop-color="#2268eb"/>
+      <stop offset="80%" stop-color="#25b4fa"/>
+      <stop offset="100%" stop-color="#4cecff"/>
+    </linearGradient>
   </defs>
-
-  <!-- Squircle container -->
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vl-bg)"/>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#vl-aura)"/>
-  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="15.4" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2"/>
-
-  <!-- Soft glow behind focal node -->
-  <circle cx="32" cy="23.5" r="11" fill="url(#vl-orb)"/>
-
-  <!-- Left ribbon of geometric V (exact rounded vertex at 32, 46.5) -->
-  <path d="M18 20L32 46.5" stroke="url(#vl-left)" stroke-width="8.4" stroke-linecap="round"/>
-
-  <!-- Subtle fold shadow at vertex intersection -->
-  <path d="M32 46.5L39 33.2" stroke="#10257a" stroke-opacity="0.28" stroke-width="9.4" stroke-linecap="round"/>
-
-  <!-- Right luminous cyan ribbon of geometric V -->
-  <path d="M32 46.5L46 20" stroke="url(#vl-right)" stroke-width="8.4" stroke-linecap="round"/>
-
-  <!-- Minimalist aperture node (the "eye / horizon" of 视界课) -->
-  <circle cx="32" cy="22.5" r="4.3" fill="#ffffff"/>
+  <path d="M14.86 15.23 Q13.91 11.76 17.51 11.76 L24.51 11.76 L29.79 20.91 L16.41 20.91 Z" fill="url(#vl-tl)"/>
+  <path d="M37.29 11.76 L46.49 11.76 Q50.09 11.76 49.14 15.23 L47.59 20.91 L42.15 20.91 L36.14 31.31 L26.01 31.31 Z" fill="url(#vl-tr)"/>
+  <path d="M46.49 11.76 Q50.09 11.76 51.89 14.88 L53.57 17.79 Q55.37 20.91 53.57 24.02 L39.08 49.12 Q37.28 52.24 33.68 52.24 L30.32 52.24 Q26.72 52.24 28.52 49.12 L49.05 13.56 Q50.09 11.76 46.49 11.76 Z" fill="url(#vl-r)"/>
+  <path d="M17.51 11.76 Q13.91 11.76 12.11 14.88 L10.43 17.79 Q8.63 20.91 10.43 24.02 L24.92 49.12 Q26.72 52.24 30.32 52.24 L33.68 52.24 Q37.28 52.24 35.48 49.12 L14.95 13.56 Q13.91 11.76 17.51 11.76 Z" fill="url(#vl-l)"/>
 </svg>
