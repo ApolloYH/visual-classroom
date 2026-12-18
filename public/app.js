@@ -1418,7 +1418,7 @@ if(window.addEventListener)window.addEventListener("scroll",()=>{$("backTop").hi
 
 let dailyDate='',dailyFilter='全部',dailyCache=new Map()
 function dailyPart(){
- $('app').innerHTML=`<div class="daily-top"><div><div class="eyebrow">AI DAILY</div><h2>AI 前沿日报</h2></div><div class="daily-controls"><select id="dailyDateSelect" aria-label="选择日报日期" hidden onchange="switchDailyDate(this.value)"></select></div></div><div id="dailyBody"><div class="boot-state" role="status">正在加载 AI 前沿日报…</div></div>`
+ $('app').innerHTML=`<div class="daily-top"><div><div class="eyebrow">AI DAILY</div><h2>AI 前沿日报</h2></div><div class="daily-controls" id="dailyDatePicker"></div></div><div id="dailyBody"><div class="boot-state" role="status">正在加载 AI 前沿日报…</div></div>`
  loadDaily(dailyDate)
 }
 function switchDailyDate(d){
@@ -1446,20 +1446,31 @@ function selectDailyFilter(f){
  if(dailyCache.has(key))renderDaily(dailyCache.get(key))
 }
 function renderDaily(payload){
- const sel=$('dailyDateSelect'),box=$('dailyBody')
+ const picker=$('dailyDatePicker'),box=$('dailyBody')
  if(!box)return
- const editions=payload.editions||[]
- if(sel){
-  sel.hidden=!editions.length
-  sel.innerHTML=editions.map(e=>`<option value="${esc(e.date)}" ${e.date===payload.edition?.date?'selected':''}>${esc(e.date)}（${e.item_count} 条）</option>`).join('')
+ const editions=payload.editions||[],ed=payload.edition,items=payload.items||[]
+ if(picker){
+  if(!editions.length){
+   picker.innerHTML=''
+  }else if(editions.length===1){
+   const only=editions[0]
+   picker.innerHTML=`<span class="daily-date-static">${esc(only.date)} · ${only.item_count} 条</span>`
+  }else{
+   const cur=editions.find(e=>e.date===ed?.date)||editions[0]
+   picker.innerHTML=`<details class="exporter daily-picker"><summary>${esc(cur.date)}（${cur.item_count} 条）${ico('chevronDown',14)}</summary><div class="export-menu daily-picker-menu">${editions.map(e=>`<button type="button" class="${e.date===cur.date?'picked':''}" onclick="this.closest('details').open=false;switchDailyDate(${attr(e.date)})"><span>${esc(e.date)}</span><small>${e.item_count} 条</small></button>`).join('')}</div></details>`
+  }
  }
- const ed=payload.edition,items=payload.items||[]
  if(!ed||!items.length){
   box.innerHTML=`<div class="daily-empty"><h3>今日前沿日报更新中</h3><p>内容正在自动整理发布，请稍后再来看看。</p></div>`
   return
  }
- const filterKeys=['全部','T1 官方',...uniq(items.map(x=>x.category))]
- const visible=items.filter(x=>dailyFilter==='全部'||(dailyFilter==='T1 官方'?x.tier==='T1':x.category===dailyFilter))
+ const catOrder=['模型发布','开源项目','前沿论文','工程实践','行业动态']
+ const counts=new Map()
+ for(const x of items)counts.set(x.category,(counts.get(x.category)||0)+1)
+ const activeCats=catOrder.filter(c=>counts.has(c)).concat([...counts.keys()].filter(c=>!catOrder.includes(c)))
+ const filterKeys=['全部',...activeCats]
+ if(dailyFilter!=='全部'&&!counts.has(dailyFilter))dailyFilter='全部'
+ const visible=items.filter(x=>dailyFilter==='全部'||x.category===dailyFilter)
  box.innerHTML=`
   <section class="daily-hero">
    <div class="daily-meta">
@@ -1469,14 +1480,17 @@ function renderDaily(payload){
    <h3>${esc(ed.headline)}</h3>
    ${ed.overview?.length?`<ul class="daily-overview">${ed.overview.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`:''}
   </section>
-  <div class="subjecttabs daily-tabs">${filterKeys.map(k=>`<button type="button" class="chip ${k===dailyFilter?'chosen':''}" aria-pressed="${k===dailyFilter}" onclick="selectDailyFilter(${attr(k)})">${esc(k)}</button>`).join('')}</div>
+  <div class="subjecttabs daily-tabs">${filterKeys.map(k=>{
+   const n=k==='全部'?items.length:(counts.get(k)||0)
+   return `<button type="button" class="chip ${k===dailyFilter?'chosen':''}" aria-pressed="${k===dailyFilter}" onclick="selectDailyFilter(${attr(k)})">${esc(k)}<span class="chip-cnt">${n}</span></button>`
+  }).join('')}</div>
   <div class="daily-list">
    ${visible.map(it=>`<article class="daily-card">
     <div class="daily-rank">${String(it.rank).padStart(2,'0')}</div>
     <div class="daily-content">
      <div class="daily-card-top">
-      <span class="daily-cat">${esc(it.category)}</span>
-      <span class="daily-tier ${it.tier==='T1'?'t1':'t2'}">${it.tier==='T1'?'官方':'媒体'} · ${esc(it.source_name)}</span>
+      <span class="daily-cat ${it.category==='开源项目'?'oss':it.category==='前沿论文'?'paper':''}">${esc(it.category)}</span>
+      <span class="daily-tier ${it.tier==='T1'?'t1':'t2'}">${esc(it.source_name)}</span>
       ${it.published_at?`<time class="daily-time">${esc(it.published_at.slice(0,10))}</time>`:''}
       ${likeButton(it.id)}
      </div>
