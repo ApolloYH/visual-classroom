@@ -942,13 +942,21 @@ html:has(#submitDialog[open]){overflow:hidden}
 .daily-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:3px 0 20px}
 .daily-top h2{font-size:30px;margin:4px 0 0;line-height:1.35}
 .daily-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.daily-controls select{height:38px;padding:0 12px;border-color:#d8e0ef;font-size:13.5px;border-radius:9px}
+.daily-date-static{display:inline-flex;align-items:center;height:36px;padding:0 13px;border-radius:9px;border:1px solid #d8e0ef;background:#fff;font:550 13px/1 ui-monospace,"SFMono-Regular",Menlo,monospace;color:#3d4d6d;font-variant-numeric:tabular-nums}
+.daily-picker summary{height:36px;padding:0 13px;border-radius:9px;border-color:#d8e0ef;font-size:13px;font-variant-numeric:tabular-nums;color:#273552}
+.daily-picker-menu{width:196px;max-height:280px;overflow-y:auto}
+.daily-picker-menu button{justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+.daily-picker-menu button.picked{background:var(--mint);color:var(--blue);font-weight:650}
+.daily-picker-menu small{color:#7a88a3;font-size:12px}
 .daily-hero{background:radial-gradient(ellipse at right top,#dce8ff,transparent 65%),linear-gradient(108deg,#f2f5ff,#f7f9ff);border:1px solid #dbe4fb;border-radius:16px;padding:22px 26px;margin-bottom:18px}
 .daily-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#5a6985;margin-bottom:10px}
 .daily-date-pill{font:650 12px/1 ui-monospace,"SFMono-Regular",Menlo,monospace;color:#fff;background:var(--blue);padding:5px 9px;border-radius:6px}
 .daily-hero h3{font-size:21px;color:#121d38;margin-bottom:10px}
 .daily-overview{margin:0;padding-left:18px;display:grid;gap:6px;color:#35435e;font-size:14.5px;line-height:1.7}
 .daily-tabs{margin:14px 0 18px}
+.daily-tabs .chip{gap:6px}
+.chip-cnt{font:600 11.5px/1 ui-monospace,"SFMono-Regular",Menlo,monospace;opacity:.72}
+.daily-tabs .chip.chosen .chip-cnt{opacity:.9}
 .daily-list{display:grid;gap:12px}
 .daily-card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:border-color .16s,box-shadow .16s}
 .daily-card:hover{border-color:#becbf4;box-shadow:0 6px 18px #2339730b}
@@ -956,8 +964,10 @@ html:has(#submitDialog[open]){overflow:hidden}
 .daily-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
 .daily-card-top .like-btn{margin-left:auto}
 .daily-cat{font-weight:650;color:#2448c4;background:#ebf0ff;padding:3px 8px;border-radius:6px}
-.daily-tier{color:#5a6882;background:#f3f5fa;padding:3px 8px;border-radius:6px;font-weight:550}
-.daily-tier.t1{color:#0b6e65;background:#e4f7f3}
+.daily-cat.oss{color:#0b6e65;background:#e4f7f3}
+.daily-cat.paper{color:#6840b5;background:#f1ebff}
+.daily-tier{color:#5a6882;background:#f3f5fa;padding:3px 8px;border-radius:6px;font-weight:550;font-variant-numeric:tabular-nums}
+.daily-tier.t1{color:#2f4268;background:#eef2fb}
 .daily-time{color:#7d8aa3;font-variant-numeric:tabular-nums}
 .daily-content h4{font-size:17.5px;font-weight:660;line-height:1.45;margin:0 0 4px}
 .daily-content h4 a{color:var(--ink);display:inline-flex;align-items:center;gap:6px}
