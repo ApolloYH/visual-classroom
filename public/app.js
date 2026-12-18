@@ -1416,9 +1416,9 @@ function loadLab(){
 async function zoom(){try{if(document.fullscreenElement)await document.exitFullscreen();else await $('project').requestFullscreen()}catch{flash('此窗口不支持全屏，可在桌面浏览器中打开讲义。')}}
 if(window.addEventListener)window.addEventListener("scroll",()=>{$("backTop").hidden=window.scrollY<540},{passive:true})
 
-let dailyDate='',dailyFilter='全部',dailyCache=new Map(),dailyGenerating=false
+let dailyDate='',dailyFilter='全部',dailyCache=new Map()
 function dailyPart(){
- $('app').innerHTML=`<div class="daily-top"><div><div class="eyebrow">AI DAILY</div><h2>AI 前沿日报</h2></div><div class="daily-controls"><select id="dailyDateSelect" aria-label="选择日报日期" onchange="switchDailyDate(this.value)"></select><button id="dailyGenBtn" type="button" class="ctl" onclick="triggerDailyGenerate()">${ico('undo',14)} 刷新今日</button></div></div><div id="dailyBody"><div class="boot-state" role="status">正在加载 AI 前沿日报…</div></div>`
+ $('app').innerHTML=`<div class="daily-top"><div><div class="eyebrow">AI DAILY</div><h2>AI 前沿日报</h2></div><div class="daily-controls"><select id="dailyDateSelect" aria-label="选择日报日期" hidden onchange="switchDailyDate(this.value)"></select></div></div><div id="dailyBody"><div class="boot-state" role="status">正在加载 AI 前沿日报…</div></div>`
  loadDaily(dailyDate)
 }
 function switchDailyDate(d){
@@ -1437,28 +1437,7 @@ async function loadDaily(date='',bypass=false){
   if(screenID===8)renderDaily(payload)
  }catch{
   const box=$('dailyBody')
-  if(box)box.innerHTML='<div class="boot-state err">AI 日报暂未连接后端服务，请稍后刷新重试。</div>'
- }
-}
-async function triggerDailyGenerate(){
- if(dailyGenerating)return
- const btn=$('dailyGenBtn')
- dailyGenerating=true
- if(btn){btn.disabled=true;btn.textContent='AI 正在抓取与撰写…'}
- flash('正在并发抓取 18 个官方/媒体信源并由 Workers AI 撰写日报…')
- try{
-  const res=await fetch('/api/daily/generate',{method:'POST'})
-  const data=await res.json().catch(()=>({}))
-  if(!res.ok)throw new Error(data.error||'生成失败')
-  dailyCache.clear()
-  dailyDate=data.date||''
-  flash(data.skipped?'今日日报已在 6 小时内更新过，已为你加载最新版':'今日 AI 日报生成完成（'+data.itemCount+' 条热点）')
-  await loadDaily(dailyDate,true)
- }catch(err){
-  flash(err.message||'日报生成失败，请稍后重试')
- }finally{
-  dailyGenerating=false
-  if(btn){btn.disabled=false;btn.innerHTML=ico('undo',14)+' 刷新今日'}
+  if(box)box.innerHTML='<div class="boot-state err">内容加载失败，请刷新页面重试。</div>'
  }
 }
 function selectDailyFilter(f){
@@ -1474,21 +1453,18 @@ function renderDaily(payload){
   sel.hidden=!editions.length
   sel.innerHTML=editions.map(e=>`<option value="${esc(e.date)}" ${e.date===payload.edition?.date?'selected':''}>${esc(e.date)}（${e.item_count} 条）</option>`).join('')
  }
- const ed=payload.edition,items=payload.items||[],sources=payload.sources||[]
+ const ed=payload.edition,items=payload.items||[]
  if(!ed||!items.length){
-  box.innerHTML=`<div class="daily-empty"><h3>今天还没有生成 AI 日报</h3><p>系统每天早 08:00（北京时间）自动抓取 18 个头部官方与媒体 RSS，由 Cloudflare Workers AI 自动提炼中文日报。</p><button type="button" class="mainAction" onclick="triggerDailyGenerate()">立即生成今日首期日报</button></div>`
+  box.innerHTML=`<div class="daily-empty"><h3>今日前沿日报更新中</h3><p>内容正在自动整理发布，请稍后再来看看。</p></div>`
   return
  }
  const filterKeys=['全部','T1 官方',...uniq(items.map(x=>x.category))]
  const visible=items.filter(x=>dailyFilter==='全部'||(dailyFilter==='T1 官方'?x.tier==='T1':x.category===dailyFilter))
- const modelShort=(ed.model||'').split('/').pop()||'Workers AI'
- const timeLabel=(ed.generated_at||'').replace('T',' ').slice(0,16)+' UTC'
  box.innerHTML=`
   <section class="daily-hero">
    <div class="daily-meta">
     <span class="daily-date-pill">${esc(ed.date)}</span>
-    <span>已扫描 ${ed.source_count||18} 个信源 · 精选 ${ed.item_count} 条</span>
-    <span class="daily-model">模型：${esc(modelShort)} · ${esc(timeLabel)}</span>
+    <span>今日精选 ${ed.item_count} 条前沿动态</span>
    </div>
    <h3>${esc(ed.headline)}</h3>
    ${ed.overview?.length?`<ul class="daily-overview">${ed.overview.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`:''}
@@ -1500,7 +1476,7 @@ function renderDaily(payload){
     <div class="daily-content">
      <div class="daily-card-top">
       <span class="daily-cat">${esc(it.category)}</span>
-      <span class="daily-tier ${it.tier==='T1'?'t1':'t2'}">${it.tier==='T1'?'T1 官方':'T2 媒体'} · ${esc(it.source_name)}</span>
+      <span class="daily-tier ${it.tier==='T1'?'t1':'t2'}">${it.tier==='T1'?'官方':'媒体'} · ${esc(it.source_name)}</span>
       ${it.published_at?`<time class="daily-time">${esc(it.published_at.slice(0,10))}</time>`:''}
       ${likeButton(it.id)}
      </div>
@@ -1509,8 +1485,7 @@ function renderDaily(payload){
      <p class="daily-sum">${esc(it.summary)}</p>
     </div>
    </article>`).join('')}
-  </div>
-  ${sources.length?`<details class="daily-sources"><summary>查看每日监控的 ${sources.length} 个公开 AI 信源（对齐 AIHOT）</summary><div class="daily-src-grid">${sources.map(s=>`<span class="daily-src-tag ${s.tier==='T1'?'t1':''}"><b>${esc(s.tier)}</b> ${esc(s.name)}</span>`).join('')}</div></details>`:''}`
+  </div>`
 }
 
 let suppressHash=false
