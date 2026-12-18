@@ -124,7 +124,7 @@ function validateUrl(raw: string): string | null {
 let schemaReady = false;
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     if (!url.pathname.startsWith("/api/")) {
@@ -160,7 +160,12 @@ export default {
 
         const targetDate = reqDate && DATE_KEY_RE.test(reqDate) ? reqDate : editions[0]?.date || "";
         if (!targetDate) {
-          return json({ edition: null, items: [], editions: [], sources: AI_SOURCES.map(({ id, name, tier }) => ({ id, name, tier })) });
+          ctx.waitUntil(
+            generateDailyEdition(env.DB, env.AI, { force: false }).catch((err) => {
+              console.error(JSON.stringify({ level: "error", scope: "daily_auto_seed", error: String(err) }));
+            })
+          );
+          return json({ edition: null, items: [], editions: [] });
         }
 
         const [edRes, itemsRes] = await env.DB.batch([
@@ -179,10 +184,16 @@ export default {
           }
         }
         return json({
-          edition: edition ? { ...edition, overview } : null,
+          edition: edition
+            ? {
+                date: edition.date,
+                headline: edition.headline,
+                overview,
+                item_count: edition.item_count,
+              }
+            : null,
           items,
           editions,
-          sources: AI_SOURCES.map(({ id, name, tier }) => ({ id, name, tier })),
         });
       }
 

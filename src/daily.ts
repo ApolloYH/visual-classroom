@@ -65,9 +65,9 @@ export const AI_SOURCES: FeedSource[] = [
 
 const ALLOWED_DAILY_CATS = new Set(["模型发布", "研究前沿", "开源工具", "工程实践", "行业动态"]);
 const WORKERS_AI_MODELS = [
-  "@cf/qwen/qwen3.8-27b",
-  "@cf/zai-org/glm-4.7-flash",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/qwen/qwen2.5-coder-32b-instruct",
 ] as const;
 
 export function beijingDateKey(now = new Date()): string {
@@ -155,7 +155,7 @@ async function fetchSingleFeed(source: FeedSource): Promise<{ sourceId: string; 
       "user-agent": "VisioLab-Daily/1.0 (+https://learn.yh521.top)",
       accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
     },
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const xml = await res.text();
@@ -218,6 +218,7 @@ function extractAiText(result: unknown): string {
   if (typeof result === "string") return result;
   const obj = result as Record<string, unknown>;
   if (typeof obj.response === "string") return obj.response;
+  if (obj.response && typeof obj.response === "object") return JSON.stringify(obj.response);
   if (Array.isArray(obj.choices) && obj.choices[0]) {
     const msg = (obj.choices[0] as Record<string, unknown>).message as Record<string, unknown> | undefined;
     if (typeof msg?.content === "string") return msg.content;
