@@ -5,7 +5,7 @@ const ext=' target="_blank" rel="noreferrer noopener"'
 const opt=(i,t,x)=>`<option value="${i}" ${x==i?'selected':''}>${esc(t)}</option>`
 const labnames=['RNN 与记忆','因果注意力','温度与采样','二维卷积','BFS 与 Dijkstra','页面置换','Cache 映射','GBN 与 SR','Gated DeltaNet','MoE 路由','KV 缓存']
 const labtitle=['首词的信息还能留下多少？','当前词元能看到哪几个位置？','从固定分数到下一个词元','每一格特征值来自哪里？','最少边数与最小权重','FIFO、LRU 与 OPT','直接映射与两路组相联','一帧丢失后要重发几帧？','递推状态怎样改写旧记忆？','一个词元会被送到哪些专家？','序列长度如何影响历史 KV？']
-const order=[0,6,2,4],names={0:'资源目录',6:'模型图谱',2:'LLM 演进',4:'动手操作'}
+const order=[0,6,2,4,8],names={0:'资源目录',6:'模型图谱',2:'LLM 演进',4:'动手操作',8:'AI 日报'}
 const dogSample='assets/dog.webp'
 let db=null,plates={},spec={},all=[],modelList=[],idxs={}
 const by=k=>db.items[k]
@@ -646,7 +646,8 @@ const paths={
  cursor:'m4 3 16 7-7 2 5 6-3 2-5-6-2 7L4 3Z',
  check:'M4 12l5 5L20 6', bookmark:'M5 3h14v18l-7-5-7 5z',
  heart:'M12 20.5s-7.5-4.7-9.2-9C1.5 8.1 3.7 4.8 7.1 4.8c2 0 3.7 1.1 4.9 2.7 1.2-1.6 2.9-2.7 4.9-2.7 3.4 0 5.6 3.3 4.3 6.7-1.7 4.3-9.2 9-9.2 9Z',
- flame:'M12 2.5c1.2 3.1 4.8 4.9 4.8 9.2a4.8 4.8 0 1 1-9.6 0c0-1.6.6-3 1.4-4.2.2 1.4 1 2.2 1.8 2.4-.5-2.6.2-5.4 1.6-7.4Z'
+ flame:'M12 2.5c1.2 3.1 4.8 4.9 4.8 9.2a4.8 4.8 0 1 1-9.6 0c0-1.6.6-3 1.4-4.2.2 1.4 1 2.2 1.8 2.4-.5-2.6.2-5.4 1.6-7.4Z',
+ news:'M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5.5ZM18 8h2.5v10a2 2 0 0 1-2 2M8 8.5h6M8 12.5h6M8 16.5h4'
 }
 function ico(k,n=18){return `<svg class="icon" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`}
 const groups=[
@@ -786,7 +787,7 @@ async function submitResource(e){
  }
 }
 const pageSize=12
-const navIcons={0:'grid',6:'atlas',2:'history',4:'lab'}
+const navIcons={0:'grid',6:'atlas',2:'history',4:'lab',8:'news'}
 const langs=['含中文','英文','中英双语','仅中文'],formats=['交互','动画','图解','实验','视频','工具','合集','素材','音频'],origins=['课堂','核心','补充','拓展']
 const attr=s=>esc(JSON.stringify(s))
 const openURL=(u,t,cl='')=>`<a href="${esc(u)}" class="${cl}"${ext}>${esc(t)} ${ico('launch',14)}</a>`
@@ -803,7 +804,7 @@ function home(){cat='现代模型';clearParams();go(0)}
 function go(n,fromHash=false){
  if($('reader')?.open)$('reader').close()
  screenID=n;tabs()
- ;({0:browse,2:historyPart,4:labs,6:modelIndex})[n]()
+ ;({0:browse,2:historyPart,4:labs,6:modelIndex,8:dailyPart})[n]()
  if(!fromHash)syncHash(true)
  window.scrollTo(0,0)
 }
@@ -1415,10 +1416,108 @@ function loadLab(){
 async function zoom(){try{if(document.fullscreenElement)await document.exitFullscreen();else await $('project').requestFullscreen()}catch{flash('此窗口不支持全屏，可在桌面浏览器中打开讲义。')}}
 if(window.addEventListener)window.addEventListener("scroll",()=>{$("backTop").hidden=window.scrollY<540},{passive:true})
 
+let dailyDate='',dailyFilter='全部',dailyCache=new Map(),dailyGenerating=false
+function dailyPart(){
+ $('app').innerHTML=`<div class="daily-top"><div><div class="eyebrow">AI DAILY</div><h2>AI 前沿日报</h2></div><div class="daily-controls"><select id="dailyDateSelect" aria-label="选择日报日期" onchange="switchDailyDate(this.value)"></select><button id="dailyGenBtn" type="button" class="ctl" onclick="triggerDailyGenerate()">${ico('undo',14)} 刷新今日</button></div></div><div id="dailyBody"><div class="boot-state" role="status">正在加载 AI 前沿日报…</div></div>`
+ loadDaily(dailyDate)
+}
+function switchDailyDate(d){
+ dailyDate=d;dailyFilter='全部';syncHash(true);loadDaily(d)
+}
+async function loadDaily(date='',bypass=false){
+ const key=date||'latest'
+ if(!bypass&&dailyCache.has(key)){renderDaily(dailyCache.get(key));return}
+ try{
+  const url=date?'/api/daily?date='+encodeURIComponent(date):'/api/daily'
+  const res=await fetch(url)
+  if(!res.ok)throw new Error('HTTP '+res.status)
+  const payload=await res.json()
+  dailyCache.set(key,payload)
+  if(payload.edition?.date){dailyDate=payload.edition.date;dailyCache.set(payload.edition.date,payload)}
+  if(screenID===8)renderDaily(payload)
+ }catch{
+  const box=$('dailyBody')
+  if(box)box.innerHTML='<div class="boot-state err">AI 日报暂未连接后端服务，请稍后刷新重试。</div>'
+ }
+}
+async function triggerDailyGenerate(){
+ if(dailyGenerating)return
+ const btn=$('dailyGenBtn')
+ dailyGenerating=true
+ if(btn){btn.disabled=true;btn.textContent='AI 正在抓取与撰写…'}
+ flash('正在并发抓取 18 个官方/媒体信源并由 Workers AI 撰写日报…')
+ try{
+  const res=await fetch('/api/daily/generate',{method:'POST'})
+  const data=await res.json().catch(()=>({}))
+  if(!res.ok)throw new Error(data.error||'生成失败')
+  dailyCache.clear()
+  dailyDate=data.date||''
+  flash(data.skipped?'今日日报已在 6 小时内更新过，已为你加载最新版':'今日 AI 日报生成完成（'+data.itemCount+' 条热点）')
+  await loadDaily(dailyDate,true)
+ }catch(err){
+  flash(err.message||'日报生成失败，请稍后重试')
+ }finally{
+  dailyGenerating=false
+  if(btn){btn.disabled=false;btn.innerHTML=ico('undo',14)+' 刷新今日'}
+ }
+}
+function selectDailyFilter(f){
+ dailyFilter=f
+ const key=dailyDate||'latest'
+ if(dailyCache.has(key))renderDaily(dailyCache.get(key))
+}
+function renderDaily(payload){
+ const sel=$('dailyDateSelect'),box=$('dailyBody')
+ if(!box)return
+ const editions=payload.editions||[]
+ if(sel){
+  sel.hidden=!editions.length
+  sel.innerHTML=editions.map(e=>`<option value="${esc(e.date)}" ${e.date===payload.edition?.date?'selected':''}>${esc(e.date)}（${e.item_count} 条）</option>`).join('')
+ }
+ const ed=payload.edition,items=payload.items||[],sources=payload.sources||[]
+ if(!ed||!items.length){
+  box.innerHTML=`<div class="daily-empty"><h3>今天还没有生成 AI 日报</h3><p>系统每天早 08:00（北京时间）自动抓取 18 个头部官方与媒体 RSS，由 Cloudflare Workers AI 自动提炼中文日报。</p><button type="button" class="mainAction" onclick="triggerDailyGenerate()">立即生成今日首期日报</button></div>`
+  return
+ }
+ const filterKeys=['全部','T1 官方',...uniq(items.map(x=>x.category))]
+ const visible=items.filter(x=>dailyFilter==='全部'||(dailyFilter==='T1 官方'?x.tier==='T1':x.category===dailyFilter))
+ const modelShort=(ed.model||'').split('/').pop()||'Workers AI'
+ const timeLabel=(ed.generated_at||'').replace('T',' ').slice(0,16)+' UTC'
+ box.innerHTML=`
+  <section class="daily-hero">
+   <div class="daily-meta">
+    <span class="daily-date-pill">${esc(ed.date)}</span>
+    <span>已扫描 ${ed.source_count||18} 个信源 · 精选 ${ed.item_count} 条</span>
+    <span class="daily-model">模型：${esc(modelShort)} · ${esc(timeLabel)}</span>
+   </div>
+   <h3>${esc(ed.headline)}</h3>
+   ${ed.overview?.length?`<ul class="daily-overview">${ed.overview.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`:''}
+  </section>
+  <div class="subjecttabs daily-tabs">${filterKeys.map(k=>`<button type="button" class="chip ${k===dailyFilter?'chosen':''}" aria-pressed="${k===dailyFilter}" onclick="selectDailyFilter(${attr(k)})">${esc(k)}</button>`).join('')}</div>
+  <div class="daily-list">
+   ${visible.map(it=>`<article class="daily-card">
+    <div class="daily-rank">${String(it.rank).padStart(2,'0')}</div>
+    <div class="daily-content">
+     <div class="daily-card-top">
+      <span class="daily-cat">${esc(it.category)}</span>
+      <span class="daily-tier ${it.tier==='T1'?'t1':'t2'}">${it.tier==='T1'?'T1 官方':'T2 媒体'} · ${esc(it.source_name)}</span>
+      ${it.published_at?`<time class="daily-time">${esc(it.published_at.slice(0,10))}</time>`:''}
+      ${likeButton(it.id)}
+     </div>
+     <h4><a href="${esc(it.url)}"${ext}>${esc(it.title)} ${ico('launch',14)}</a></h4>
+     ${it.orig_title&&it.orig_title!==it.title?`<p class="daily-orig">${esc(it.orig_title)}</p>`:''}
+     <p class="daily-sum">${esc(it.summary)}</p>
+    </div>
+   </article>`).join('')}
+  </div>
+  ${sources.length?`<details class="daily-sources"><summary>查看每日监控的 ${sources.length} 个公开 AI 信源（对齐 AIHOT）</summary><div class="daily-src-grid">${sources.map(s=>`<span class="daily-src-tag ${s.tier==='T1'?'t1':''}"><b>${esc(s.tier)}</b> ${esc(s.name)}</span>`).join('')}</div></details>`:''}`
+}
+
 let suppressHash=false
 function buildHash(){
  if(screenID===2)return '#timeline'
  if(screenID===4)return '#labs/'+labIndex
+ if(screenID===8)return dailyDate?'#daily/'+dailyDate:'#daily'
  if(screenID===6){
   const p=new URLSearchParams()
   if(mq.trim())p.set('q',mq.trim())
@@ -1456,6 +1555,11 @@ function applyHash(){
  const raw=location.hash.replace(/^#/,'')
  if(raw==='timeline'){
   go(2,true)
+ }else if(raw.startsWith('daily')){
+  const d=raw.split('/')[1]||''
+  dailyDate=/^\d{4}-\d{2}-\d{2}$/.test(d)?d:''
+  dailyFilter='全部'
+  go(8,true)
  }else if(raw.startsWith('labs')){
   const idx=Number(raw.split('/')[1])
   labIndex=Number.isInteger(idx)&&idx>=0&&idx<labnames.length?idx:0

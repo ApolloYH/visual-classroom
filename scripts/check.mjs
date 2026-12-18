@@ -26,7 +26,7 @@ for (const rel of requiredFiles) {
   const fp = path.join(pub, rel);
   assert(fs.existsSync(fp), `Missing required file: public/${rel}`);
 }
-for (const rootRel of ["src/worker.ts", "migrations/0001_init.sql", "cloudflare.config.ts", "vite.config.ts"]) {
+for (const rootRel of ["src/worker.ts", "src/daily.ts", "migrations/0001_init.sql", "migrations/0002_daily.sql", "cloudflare.config.ts", "vite.config.ts"]) {
   assert(fs.existsSync(path.join(root, rootRel)), `Missing required project file: ${rootRel}`);
 }
 

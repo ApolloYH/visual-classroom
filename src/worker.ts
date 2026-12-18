@@ -1,9 +1,13 @@
+import { AI_SOURCES, generateDailyEdition, type DailyEditionRow, type DailyItemRow } from "./daily";
+
 export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  AI: Ai;
 }
 
 const ITEM_ID_RE = /^[A-Za-z][A-Za-z0-9._-]{0,15}$/;
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ALLOWED_CATEGORIES = new Set([
   "现代模型",
   "语言模型",
@@ -57,6 +61,34 @@ async function ensureSchema(db: D1Database): Promise<void> {
       )`
     ),
     db.prepare(`CREATE INDEX IF NOT EXISTS idx_submissions_status_created ON submissions(status, created_at DESC)`),
+    db.prepare(
+      `CREATE TABLE IF NOT EXISTS daily_editions (
+        date TEXT PRIMARY KEY,
+        headline TEXT NOT NULL,
+        overview TEXT NOT NULL,
+        model TEXT NOT NULL DEFAULT '',
+        source_count INTEGER NOT NULL DEFAULT 0,
+        item_count INTEGER NOT NULL DEFAULT 0,
+        generated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    ),
+    db.prepare(
+      `CREATE TABLE IF NOT EXISTS daily_items (
+        id TEXT PRIMARY KEY,
+        edition_date TEXT NOT NULL,
+        rank INTEGER NOT NULL DEFAULT 0,
+        title TEXT NOT NULL,
+        orig_title TEXT NOT NULL DEFAULT '',
+        url TEXT NOT NULL,
+        source_name TEXT NOT NULL,
+        tier TEXT NOT NULL DEFAULT 'T2',
+        category TEXT NOT NULL DEFAULT '行业动态',
+        summary TEXT NOT NULL,
+        published_at TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    ),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_daily_items_date_rank ON daily_items(edition_date, rank ASC)`),
   ]);
 }
 
@@ -104,13 +136,67 @@ export default {
     }
 
     if (url.pathname === "/api/health" && request.method === "GET") {
-      return json({ ok: true, service: "visual-classroom", runtime: "cloudflare-workers" });
+      return json({
+        ok: true,
+        service: "visual-classroom",
+        runtime: "cloudflare-workers",
+        sources: AI_SOURCES.length,
+      });
     }
 
     try {
       if (!schemaReady) {
         await ensureSchema(env.DB);
         schemaReady = true;
+      }
+
+      // GET /api/daily?date=YYYY-MM-DD -> latest or specific edition + archive dates
+      if (url.pathname === "/api/daily" && request.method === "GET") {
+        const reqDate = url.searchParams.get("date") || "";
+        const datesRes = await env.DB.prepare(
+          `SELECT date, headline, item_count FROM daily_editions ORDER BY date DESC LIMIT 30`
+        ).all();
+        const editions = (datesRes.results || []) as Array<{ date: string; headline: string; item_count: number }>;
+
+        const targetDate = reqDate && DATE_KEY_RE.test(reqDate) ? reqDate : editions[0]?.date || "";
+        if (!targetDate) {
+          return json({ edition: null, items: [], editions: [], sources: AI_SOURCES.map(({ id, name, tier }) => ({ id, name, tier })) });
+        }
+
+        const [edRes, itemsRes] = await env.DB.batch([
+          env.DB.prepare(`SELECT * FROM daily_editions WHERE date = ?`).bind(targetDate),
+          env.DB.prepare(`SELECT * FROM daily_items WHERE edition_date = ? ORDER BY rank ASC`).bind(targetDate),
+        ]);
+        const edition = ((edRes.results || [])[0] as DailyEditionRow | undefined) || null;
+        const items = (itemsRes.results || []) as unknown as DailyItemRow[];
+        let overview: string[] = [];
+        if (edition?.overview) {
+          try {
+            const parsed = JSON.parse(edition.overview);
+            overview = Array.isArray(parsed) ? parsed.map(String) : [edition.overview];
+          } catch {
+            overview = [edition.overview];
+          }
+        }
+        return json({
+          edition: edition ? { ...edition, overview } : null,
+          items,
+          editions,
+          sources: AI_SOURCES.map(({ id, name, tier }) => ({ id, name, tier })),
+        });
+      }
+
+      // POST /api/daily/generate -> trigger daily generation (6h cooldown unless fresh)
+      if (url.pathname === "/api/daily/generate" && request.method === "POST") {
+        const result = await generateDailyEdition(env.DB, env.AI, { force: false });
+        return json({
+          ok: true,
+          skipped: Boolean(result.skipped),
+          date: result.edition.date,
+          model: result.edition.model,
+          itemCount: result.items.length,
+          sourceCount: result.edition.source_count,
+        });
       }
 
       // GET /api/likes -> aggregate counts, current visitor's likes, top 15
@@ -190,7 +276,6 @@ export default {
           return json({ error: "请求体格式无效" }, 400);
         }
 
-        // Honeypot check
         if (typeof body.website === "string" && body.website.trim().length > 0) {
           return json({ ok: true, id: 0 }, 201);
         }
@@ -209,7 +294,6 @@ export default {
         if (!ALLOWED_LANGS.has(language)) return json({ error: "请选择有效的语言标签" }, 400);
         if (description.length < 6) return json({ error: "请填写至少 6 个字的推荐理由或演示看点" }, 400);
 
-        // Prevent exact duplicate pending URL submission
         const dup = await env.DB.prepare(
           `SELECT id FROM submissions WHERE lower(rtrim(url, '/')) = lower(rtrim(?, '/')) LIMIT 1`
         )
@@ -248,5 +332,37 @@ export default {
       );
       return json({ error: "服务暂时繁忙，请稍后再试" }, 500);
     }
+  },
+
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      (async () => {
+        try {
+          if (!schemaReady) {
+            await ensureSchema(env.DB);
+            schemaReady = true;
+          }
+          const res = await generateDailyEdition(env.DB, env.AI, { force: true });
+          console.log(
+            JSON.stringify({
+              level: "info",
+              event: "daily_cron_completed",
+              date: res.edition.date,
+              model: res.edition.model,
+              sources: res.edition.source_count,
+              items: res.items.length,
+            })
+          );
+        } catch (err) {
+          console.error(
+            JSON.stringify({
+              level: "error",
+              event: "daily_cron_failed",
+              message: err instanceof Error ? err.message : String(err),
+            })
+          );
+        }
+      })()
+    );
   },
 } satisfies ExportedHandler<Env>;
