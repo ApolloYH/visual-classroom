@@ -675,7 +675,7 @@ const picks={
 // picks group aggregation runs in initCatalog()
 const chipLabels={'三维拆解与架构对照':'三维与架构','混合专家 MoE':'MoE','Qwen 系列':'Qwen','DeepSeek 系列':'DeepSeek','线性注意力与门控':'线性注意力','Llama 与 GPT-OSS':'Llama / GPT-OSS','Gemma 与循环架构':'Gemma','Kimi、GLM 与 MiniMax':'Kimi / GLM / MiniMax','卷积、池化与感受野':'卷积与池化','像素、滤波与传统特征':'像素与滤波','数据增广与迁移学习':'数据增广','目标检测与评估':'目标检测','分割与姿态估计':'分割与姿态','自注意力与多头注意力':'自注意力','RNN、LSTM 与 GRU':'循环网络','分词、词元与 BPE':'分词与词元','模型发展与全景图':'模型发展','统计与神经语言模型':'统计语言模型'}
 const focusOrder=['三维拆解与架构对照','Qwen 系列','DeepSeek 系列','混合专家 MoE','线性注意力与门控','Llama 与 GPT-OSS']
-let topic='',page=1,view='grid',filtersOpen=false,expandTopics=false,atlasPage=1,searchPrev=null,sortByHot=false
+let topic='',page=1,view='grid',filtersOpen=false,expandTopics=false,atlasPage=1,searchPrev=null,sortByHot=true
 let likeCounts={},likedSet=new Set(),likesReady=false
 function getVisitorId(){
  try{
@@ -985,7 +985,7 @@ function topicsBar(options){
 function toolbar(title,count){
  let n=[lang,medium,filterOrigin].filter(Boolean).length
  return `<div class="shelfrow"><div class="shelf-title">${categoryPicker(title)}<span id="categoryCount" aria-live="polite">${count} 项资源</span></div>
- <div class="shelftools"><button type="button" class="toggleFilter ${sortByHot?'on':''}" title="按社区点赞热度排序" aria-label="按社区点赞热度排序" aria-pressed="${sortByHot}" onclick="toggleHotSort()">${ico('flame',15)}<span>热度</span></button><button class="toggleFilter ${n||filtersOpen?'on':''}" title="筛选资源" aria-label="筛选资源" aria-expanded="${filtersOpen}" onclick="filtersOpen=!filtersOpen;draw()">${ico('tune',16)}<span>筛选</span>${n?' ('+n+')':''}</button>
+ <div class="shelftools"><button type="button" class="toggleFilter ${sortByHot?'on':''}" title="${sortByHot?'当前按点赞量降序展示（点击切回默认精选）':'按社区点赞热度排序'}" aria-label="按社区点赞热度排序" aria-pressed="${sortByHot}" onclick="toggleHotSort()">${ico('flame',15)}<span>${sortByHot?'按赞排序':'精选排序'}</span></button><button class="toggleFilter ${n||filtersOpen?'on':''}" title="筛选资源" aria-label="筛选资源" aria-expanded="${filtersOpen}" onclick="filtersOpen=!filtersOpen;draw()">${ico('tune',16)}<span>筛选</span>${n?' ('+n+')':''}</button>
  ${count?toolsBar():''}<div class="viewmode">${['grid','list'].map((m,i)=>`<button class="${view===m?'on':''}" aria-pressed="${view===m}" title="${i?'列表':'卡片'}视图" aria-label="${i?'列表':'卡片'}视图" onclick="switchView('${m}')">${ico(m,17)}</button>`).join('')}</div></div></div>
  ${filtersOpen?`<div class="filterrow">${dropdown('全部语言',lang,langs,'chooseFilter(0,this.value)')}${dropdown('全部形式',medium,formats,'chooseFilter(1,this.value)')}${dropdown('全部来源',filterOrigin,origins,'chooseFilter(2,this.value)')}<button onclick="resetFilters()">清空筛选</button></div>`:''}`
 }

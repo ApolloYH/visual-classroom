@@ -880,13 +880,15 @@ html:has(#atlasPicker[open]){overflow:hidden}
 .repo-link:hover{color:var(--blue);border-color:#93a6ee;background:#edf2ff;text-decoration:none}
 .submit-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:39px;padding:0 13px;border-radius:10px;border:1px solid #cdd9fb;background:#eef3ff;color:var(--blue);font-size:13.5px;font-weight:600;white-space:nowrap;flex-shrink:0}
 .submit-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.like-btn{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;min-height:26px;border-radius:999px;border:1px solid #e3e7f1;background:#f8f9fc;color:#5c6984;font-size:12px;font-weight:550;font-variant-numeric:tabular-nums;margin-left:4px}
-.like-btn:hover{border-color:#b8c8f8;color:var(--blue);background:#eef3ff;text-decoration:none!important}
-.like-btn.liked{border-color:#f4b7c2;background:#fff1f3;color:#d63358}
+.like-btn,.resMeta .like-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 9px;min-width:28px;height:26px;min-height:26px;border-radius:999px;border:1px solid #e3e7f1;background:#f8f9fc;color:#5c6984;font-size:12px;font-weight:550;font-variant-numeric:tabular-nums;line-height:1}
+.like-btn span:empty{display:none}
+.like-btn:has(span:empty),.resMeta .like-btn:has(span:empty){padding:0;width:28px;gap:0}
+.like-btn:hover,.resMeta .like-btn:hover{border-color:#b8c8f8;color:var(--blue);background:#eef3ff;text-decoration:none!important}
+.like-btn.liked,.resMeta .like-btn.liked{border-color:#f4b7c2;background:#fff1f3;color:#d63358}
 .like-btn.liked svg{fill:currentColor}
 .resMeta .like-btn{margin-left:auto}
 .resMeta .like-btn+button{margin-left:6px;padding-left:6px}
-.rd-buttons .like-btn{padding:8px 14px;min-height:39px;font-size:14px;border-radius:9px;margin-left:0}
+.rd-buttons .like-btn{padding:0 14px;width:auto;height:39px;min-height:39px;font-size:14px;border-radius:9px;margin-left:0}
 .foot-link{color:#3d5ec9;font-weight:500;font-size:inherit}
 .foot-link:hover{text-decoration:underline}
 #submitDialog{position:fixed;inset:0;margin:auto;border:0;border-radius:19px;box-shadow:0 20px 70px #12215330;width:min(580px,92vw);max-height:88dvh;padding:26px 28px;color:var(--ink);overflow-y:auto}
