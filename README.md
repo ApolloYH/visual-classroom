@@ -1,43 +1,158 @@
-# 可视化课堂全景版 (`visual-classroom`)
+<div align="center">
 
-面向 **大语言模型（LLM）**、**计算机视觉（CV）** 与 **计算机基础（408）** 的交互式教学可视化资源导航站，线上地址：**https://learn.yh521.top**。
+<img src="public/favicon.svg" alt="可视化课堂 Logo" width="84" height="84" />
 
-## 目录结构
+# 可视化课堂 · Visual Classroom
 
-```text
-├── cloudflare.config.ts         # Cloudflare Workers Static Assets & 自定义域名配置
-├── .github/workflows/ci-cd.yml  # GitHub Actions CI 校验 + 自动部署 CD
-├── scripts/check.mjs            # 资源完整性、JS 语法、图片头与去重校验
-└── public/
-    ├── index.html               # 轻量 HTML 入口（< 5 KB）
-    ├── styles.css               # 统一钴蓝主题样式
-    ├── app.js                   # 核心目录 / 搜索 / URL Hash 路由 / 懒加载
-    ├── labs.js                  # 11 个离线交互实验（进入“动手操作”按需加载）
-    ├── _headers                 # Cloudflare 缓存与安全响应头
-    ├── favicon.svg              # 站点图标
-    ├── data/
-    │   ├── catalog.json         # 633 项去重资源、主题与演进时间线
-    │   └── models.json          # 3,571 项模型架构图谱（按需加载）
-    └── assets/
-        ├── dog.webp             # CV 示意原图
-        └── plates/              # 624 张独立 WebP 缩略图（按需懒加载）
-```
+**把抽象的 AI 与计算机核心原理，变成看得见、摸得着的交互式课堂。**
 
-## 本地开发与校验
+面向 **大语言模型（LLM）**、**计算机视觉（CV）** 与 **计算机基础（408）** 的一站式交互式可视化图谱与在线实验室。
+
+<p>
+  <a href="https://learn.yh521.top">
+    <img src="https://img.shields.io/badge/在线访问-learn.yh521.top-3459db?style=for-the-badge&logo=googlechrome&logoColor=white" alt="在线访问" />
+  </a>
+  <img src="https://img.shields.io/badge/精选可视化-633%20项-2563eb?style=for-the-badge" alt="633 项精选可视化" />
+  <img src="https://img.shields.io/badge/模型架构图谱-3,571%20页-0d9488?style=for-the-badge" alt="3571 模型图谱" />
+  <img src="https://img.shields.io/badge/内置交互实验-11%20个-ea580c?style=for-the-badge" alt="11 个交互实验" />
+  <img src="https://img.shields.io/badge/零框架依赖-Vanilla%20JS-4f46e5?style=for-the-badge" alt="Vanilla JS" />
+</p>
+
+<p>
+  <a href="#-为什么做这个项目">项目定位</a> •
+  <a href="#-核心模块一览">核心模块</a> •
+  <a href="#-学科知识全景">学科全景</a> •
+  <a href="#-内置-11-个交互实验室">动手实验</a> •
+  <a href="#-使用体验与设计细节">体验细节</a> •
+  <a href="#-本地运行与参与贡献">本地运行与贡献</a>
+</p>
+
+</div>
+
+---
+
+## ✨ 为什么做这个项目？
+
+在学习 **Transformer、MoE、Gated DeltaNet、扩散模型、操作系统、计算机网络、数据结构** 时，公式和静态 PPT 往往让人一知半解；而散落在全网的优质交互式演示又常面临三个痛点：
+
+1. **找得到，但拼不成体系**：优质互动网页散落在论文主页、个人博客、高校实验站与 GitHub 仓库，缺乏按知识脉络组织的“地图”。
+2. **点开前不知道看什么**：只列一排外链很难快速判断交互方式、语言与课堂切入点。
+3. **关键机制缺“顺手可调”的演示板**：讲到因果掩码、Top-k/Top-p 采样、Belady 异常、GBN/SR 重传或 Gated DeltaNet 记忆改写时，需要打开就能拖拽参数、支持全屏投屏的原生实验板。
+
+**可视化课堂（Visual Classroom）** 为此而生：把 **633 项高质量交互演示**、**3,571 页模型架构图谱**、**21 个 LLM 演进节点** 与 **11 个开箱即用的交互实验室** 整合进一个轻量、极速、零广告的开放学习站点。
+
+> 🌐 **立即体验**：**[https://learn.yh521.top](https://learn.yh521.top)**
+
+---
+
+## 🧭 核心模块一览
+
+| 模块 | 直达入口 | 内容规模 | 核心价值 |
+| :--- | :--- | :--- | :--- |
+| **资源目录** | [`#cat=现代模型`](https://learn.yh521.top/#cat=%E7%8E%B0%E4%BB%A3%E6%A8%A1%E5%9E%8B) | **633** 项资源 · **13** 学科 · **99** 主题 | 每张卡片均配有实景预览图、交互形式、语言标签、学习引导与同类资源关联，支持卡片/列表双视图切换。 |
+| **模型图谱** | [`#atlas`](https://learn.yh521.top/#atlas) | **3,571** 页架构图谱 · **5** 大权威来源 | 聚合 `hfviewer`、`LLM Anatomy`、`Raschka 图解`、`The Rabbit Hole`、`ArchDiff`，按模型家族智能归并，支持中英文别名与参数量检索（如 `千问 35B-A3B`）。 |
+| **LLM 演进** | [`#timeline`](https://learn.yh521.top/#timeline) | **21** 个关键里程碑 | 从 n-gram 统计起点、Elman RNN、LSTM、Word2Vec、Transformer 到稀疏注意力与现代混合架构，每个节点直连交互演示与原始论文。 |
+| **动手操作** | [`#labs/0`](https://learn.yh521.top/#labs/0) | **11** 个内置原生实验室 | 纯前端实时计算，支持滑条/单步推演/思考题折页与**一键全屏**，既适合自学顿悟，也适合课堂投影演示。 |
+
+---
+
+## 📚 学科知识全景
+
+全站共覆盖 **4 大板块、13 个二级学科、99 个主题**，其中 **317 项支持中文或中英双语**：
+
+### 1. 大语言模型（LLM · 216 项）
+- **现代模型（82 项 / 11 主题）**：三维拆解与架构对照、Qwen 系列、DeepSeek 系列、Llama 与 GPT-OSS、Gemma 与循环架构、Kimi / GLM / MiniMax、线性注意力与门控、混合专家 MoE、条件记忆与查表、开放与闭源模型演示。
+- **语言模型基础（102 项 / 11 主题）**：模型发展全景、统计与神经语言模型、分词与 BPE、Word2Vec 与向量投影、RNN / LSTM / GRU、机器翻译与束搜索、自注意力与多头注意力、位置编码与因果掩码、Transformer 结构、BERT 与 GPT 采样。
+- **训练与推理（39 项 / 7 主题）**：训练循环与损失函数、微调 / 对齐 / 强化学习（RLHF / DPO / GRPO）、KV 缓存与 FlashAttention、数值精度与分布式训练、向量检索与 RAG、智能体与工具调用、可解释性与机制分析。
+
+### 2. 计算机视觉与多模态（CV · 124 项）
+- **视觉基础与架构（75 项 / 9 主题）**：像素/滤波与传统特征、几何视觉与重建、卷积/池化与感受野、CNN 经典架构、数据增广与迁移学习、目标检测与评估、分割与姿态估计、ViT 与视觉解释、深度估计与特征匹配。
+- **生成与多模态（49 项 / 7 主题）**：VAE / GAN / 扩散模型、流匹配与扩散语言模型、CLIP 与视觉语言模型、NeRF 与 3D 高斯泼溅、语音/音频生成、条件图像生成、视频生成与世界模型。
+
+### 3. 计算机基础 408（201 项）
+- **数据结构（67 项 / 12 主题）**：线性表与链表、栈/队列/数组、KMP 字符串匹配、二叉树与哈夫曼编码、平衡树与 B 树、散列与冲突、堆与各类排序、图遍历、最短路与 A\*、并查集与最小生成树、拓扑排序与关键路径。
+- **计算机组成原理（27 项 / 6 主题）**：逻辑门与电路、数值表示与浮点数、存储层次与 Cache、指令与数据通路、流水线与总线、嵌入式与传感器。
+- **操作系统（79 项 / 10 主题）**：CPU 调度、进程/线程与通信、并发与同步、死锁与银行家算法、虚拟内存与地址转换、页面置换与缓存、磁盘调度、文件系统与日志、内核与虚拟化。
+- **计算机网络（28 项 / 7 主题）**：协议全景与报文时序、时延/校验与链路层、滑动窗口与重传、网络层与路由、TCP 建连与拥塞控制、DNS 与网页加载、TLS / QUIC 与网络安全。
+
+### 4. 更多拓展与基础（97 项）
+- **机器学习（35 项）**：线性代数/概率统计直觉、回归/树与集成、泛化与降维、反向传播与梯度下降诊断。
+- **算法拓展（31 项）**：代码执行可视化、递归回溯、动态规划、寻路与网络流、系统设计与分布式架构。
+- **前沿方向（18 项）**：图神经网络（GNN）、强化学习、具身智能与机器人、自动驾驶与世界模型、量子计算。
+- **教学素材（13 项）**：综合交互演示库、开源交互式教材与自制教学工具。
+
+---
+
+## 🧪 内置 11 个交互实验室
+
+点击导航栏 **[动手操作](https://learn.yh521.top/#labs/0)** 即可零等待进入内置实验室，所有算例均在浏览器本地实时演算，并附带“想一想”启发式问答与关联延伸资源：
+
+| 方向 | 实验室 | 核心交互机制 | 直达链接 |
+| :---: | :--- | :--- | :---: |
+| **LLM** | **RNN 与记忆** | 调节循环权重 `u` 与遗忘门 `f`，对比普通 RNN 与 LSTM 记忆通路的衰减曲线 | [打开](https://learn.yh521.top/#labs/0) |
+| **LLM** | **因果注意力** | 切换因果掩码与双向可见，逐词查看 `Q · K / √d` 打分、权重热力图与 `V` 加权输出 | [打开](https://learn.yh521.top/#labs/1) |
+| **LLM** | **温度与采样** | 联动调节 Temperature、Top-k 与 Top-p，观察候选词概率分布的实时截断与重归一化 | [打开](https://learn.yh521.top/#labs/2) |
+| **LLM** | **Gated DeltaNet** | 拖动保留门 `α` 与纠错门 `β`，直观看懂线性注意力递推矩阵如何在改写 A 时影响 B | [打开](https://learn.yh521.top/#labs/8) |
+| **LLM** | **MoE 路由** | 切换 Qwen / DeepSeek / Mixtral 等 13 种真实专家规格，观察词元激活路由与共享专家权重 | [打开](https://learn.yh521.top/#labs/9) |
+| **LLM** | **KV 缓存** | 拖动上下文长度（1K ～ 256K tokens），对比全注意力与混合门控注意力的显存增长 | [打开](https://learn.yh521.top/#labs/10) |
+| **CV** | **二维卷积** | 点击输出特征图任意格子，实时高亮输入感受野，支持切换边缘检测/平滑核与步幅 | [打开](https://learn.yh521.top/#labs/3) |
+| **408** | **BFS 与 Dijkstra** | 同一步数无缝切换对比“最少边数”与“最小权重和”，实时追踪队列、前驱表与最短路 | [打开](https://learn.yh521.top/#labs/4) |
+| **408** | **页面置换** | FIFO / LRU / OPT 同屏同步推演，亲手复现 3 页框 vs 4 页框的 **Belady 异常** | [打开](https://learn.yh521.top/#labs/5) |
+| **408** | **Cache 映射** | 同屏对比直接映射与两路组相联（LRU），体验热点块冲突与三块循环抖动 | [打开](https://learn.yh521.top/#labs/6) |
+| **408** | **GBN 与 SR** | 模拟单帧丢失与超时，直观对比回退 N 帧（GBN）与选择重传（SR）的重传开销与乱序缓存 | [打开](https://learn.yh521.top/#labs/7) |
+
+---
+
+## 🎯 使用体验与设计细节
+
+- **全局极速搜索 & 中文别名理解**：按 `/` 或 `⌘K` / `Ctrl+K` 随时唤起搜索，内置中英文别名归一化（搜 `千问`、`深度求索`、`快排`、`QKV`、`bbycroft`、`35B-A3B` 都能精准命中），并支持目录与模型图谱双向联动跳转。
+- **多维筛选与一键导出**：支持按**语言**（含中文 / 中英双语 / 仅中文 / 英文）、**形式**（交互 / 动画 / 图解 / 实验 / 视频 / 工具等）与**来源**组合筛选；当前筛选结果可一键导出为 **CSV 表格** 或 **浏览器书签 HTML**，方便备课与个人收藏。
+- **可分享的 URL 状态路由**：任意分类、主题、页码、模型图谱查询条件与交互实验均实时同步至 URL Hash，支持浏览器前进/后退与直链分享。
+- **原生极简与按需加载**：无重型前端框架，资源目录、3,571 条模型图谱、11 个交互实验与 624 张 WebP 缩略图全部按需分片懒加载，桌面端与移动端均保持流畅响应，并支持打印友好排版与无障碍键盘导航。
+
+---
+
+## 🛠️ 本地运行与参与贡献
+
+### 本地运行
+
+本项目为纯静态前端工程，无需复杂构建流程：
 
 ```bash
+git clone https://github.com/ApolloYH/visual-classroom.git
+cd visual-classroom
 npm install
-npm run check       # 校验 JSON / JS 语法 / 624 张 WebP 完整性 / 去重
-npm run deploy:dry  # 预演 Cloudflare 静态资源打包与配置校验
-npm run dev         # 本地预览 (http://localhost:4173)
+npm run dev
 ```
 
-## 自动化 CI / CD 说明
+启动后访问 `http://localhost:4173` 即可在本地完整浏览所有目录、图谱与交互实验。
 
-推送到 `main` 分支后，GitHub Actions 会自动执行：
-1. **CI (`ci`)**：运行 `npm run check` 与 `npx cf deploy ./public --dry-run`。
-2. **CD (`deploy`)**：CI 通过后自动运行 `npx cf deploy ./public --force` 发布到 Cloudflare，并绑定自定义域名 `learn.yh521.top`。
+修改资源数据后，可运行内置完整性校验确保所有链接、分类引用与缩略图完好无损：
 
-仓库 Secrets 配置（`Settings → Secrets and variables → Actions`）：
-- `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账号 ID
-- `CLOUDFLARE_API_TOKEN`：拥有 `Account: Workers Scripts (Edit)` 与 `Zone: DNS / Workers Routes (Edit)` 权限的 Cloudflare API Token
+```bash
+npm run check
+```
+
+### 参与贡献
+
+欢迎通过 **Issue** 或 **Pull Request** 一起完善这份可视化知识图谱：
+
+- **推荐优质交互资源**：欢迎补充你发现的优秀 LLM / CV / 408 / AI 前沿交互式网站或开源项目。
+- **新增内置交互实验**：如果你希望在「动手操作」中加入新的教学小实验（如反向传播、B+ 树分裂、LoRA 低秩分解、TCP 拥塞控制曲线等），欢迎提交 PR。
+- **修正失效链接与说明**：如果发现外部站点链接迁移或描述有误，欢迎直接提 Issue 反馈。
+
+---
+
+## 🙏 致谢
+
+本站收录的所有外部交互式可视化作品、论文图解与架构图谱，其著作权与知识产权均归原作者及原站点所有，详情弹窗与图注中均保留完整出处链接。特别致谢 **Brendan Bycroft、Jay Alammar、Christopher Olah、Sebastian Raschka、Polo Club (Georgia Tech)、Distill.pub、3Blue1Brown、VisuAlgo、Hello 算法、动手学深度学习（D2L）、OS Visualized、hfviewer** 以及全球开源教育社区的每一位创作者。
+
+---
+
+<div align="center">
+
+如果这个项目帮到了你的学习或备课，欢迎点一颗 ⭐ **Star** 支持！
+
+**[立即打开可视化课堂 → learn.yh521.top](https://learn.yh521.top)**
+
+</div>
