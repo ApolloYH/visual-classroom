@@ -206,7 +206,7 @@ interface AiDigestPayload {
   headline: string;
   overview: string[];
   items: Array<{
-    idx: number;
+    id: string;
     title_zh: string;
     category: string;
     summary_zh: string;
@@ -258,19 +258,23 @@ async function summarizeWithAi(
   const listText = candidates
     .map(
       (c, i) =>
-        `[${i}] (${c.tier} · ${c.sourceName}) ${c.title}${c.snippet ? ` — ${c.snippet.slice(0, 150)}` : ""}`
+        `[A${i + 1}] (${c.tier} · ${c.sourceName}) ${c.title}${c.snippet ? ` — ${c.snippet.slice(0, 150)}` : ""}`
     )
     .join("\n");
 
   const systemPrompt = `你是「视界课 · VisioLab」的资深 AI 技术主编。你的读者是关注大语言模型、计算机视觉与人工智能工程的开发者与学习者。
 请从候选文章中精选 10~12 条最有技术含金量或行业影响力的热点（优先覆盖 T1 官方发布、重磅模型、开源工具与深度技术解析，剔除纯公关水文或重复报道）。
+关键要求：
+1. 每条输出中的 "id" 必须严格照抄候选列表方括号里的编号（如 "A1"、"A2"），严禁自行改号或错位。
+2. "headline" 必须是具体、有信息量的今日总标题（包含 1~2 个当天最受关注的公司或技术词，不要写"AI热点速览"等空泛标题）。
+3. "overview" 必须写 3 条具体看点，每条 22~42 字，点出具体模型、工具或事件，不要写"重磅模型发布"之类的占位词。
 严格只输出合法 JSON，不要输出任何额外解释或 Markdown 标记，格式如下：
 {
-  "headline": "20字以内的今日总标题",
-  "overview": ["核心看点1（35字内）", "核心看点2（35字内）", "核心看点3（35字内）"],
+  "headline": "24字以内的具体今日总标题",
+  "overview": ["具体看点1（22~42字）", "具体看点2（22~42字）", "具体看点3（22~42字）"],
   "items": [
     {
-      "idx": 0,
+      "id": "A1",
       "title_zh": "精炼中文标题（保留专有名词如 OpenAI/Qwen/DeepSeek/CUDA，28字以内）",
       "category": "从以下五选一：模型发布 / 研究前沿 / 开源工具 / 工程实践 / 行业动态",
       "summary_zh": "60~95字的中文核心导读，讲清楚发布了什么、核心亮点以及为什么值得关注"
@@ -278,7 +282,7 @@ async function summarizeWithAi(
   ]
 }`;
 
-  const userPrompt = `今天是 ${dateKey}。以下是来自 18 个官方与头部 AI 信源的候选条目（共 ${candidates.length} 条）：\n\n${listText}\n\n请精选并按重要性排序输出 JSON。`;
+  const userPrompt = `今天是 ${dateKey}。以下是候选条目（编号 A1 到 A${candidates.length}）：\n\n${listText}\n\n请精选并按重要性排序输出 JSON。`;
 
   if (ai) {
     for (const model of WORKERS_AI_MODELS) {
@@ -288,8 +292,8 @@ async function summarizeWithAi(
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
           ],
-          temperature: 0.25,
-          max_tokens: 2600,
+          temperature: 0.2,
+          max_tokens: 2800,
         });
         const text = extractAiText(res);
         const parsed = parseAiJson(text);
@@ -303,8 +307,8 @@ async function summarizeWithAi(
   }
 
   // Deterministic fallback if AI unavailable (never fails silently!)
-  const fallbackItems = candidates.slice(0, 12).map((c, idx) => ({
-    idx,
+  const fallbackItems = candidates.slice(0, 12).map((c, i) => ({
+    id: `A${i + 1}`,
     title_zh: c.title,
     category: c.tier === "T1" ? "研究前沿" : "行业动态",
     summary_zh: c.snippet || `来自 ${c.sourceName} 的最新 AI 资讯，点击原文阅读完整内容。`,
@@ -312,10 +316,10 @@ async function summarizeWithAi(
   return {
     model: "rss-fallback",
     digest: {
-      headline: `${dateKey} AI 前沿信源速览`,
+      headline: `${dateKey} AI 前沿精选`,
       overview: [
-        `本期汇总来自 ${new Set(fallbackItems.map((x) => candidates[x.idx].sourceName)).size} 个头部官方与媒体信源的最新动态。`,
-        `涵盖大模型发布、前沿研究与工程实践，点击卡片直达原始报道。`,
+        `汇总今日大模型、开源工具与前沿研究的核心更新。`,
+        `涵盖官方研究机构与头部技术媒体的最新进展，点击直达原文。`,
       ],
       items: fallbackItems,
     },
@@ -353,15 +357,18 @@ export async function generateDailyEdition(
 
   const { digest, model } = await summarizeWithAi(ai, candidates, dateKey);
 
-  const usedIdx = new Set<number>();
+  const candidateMap = new Map<string, RawArticle>();
+  candidates.forEach((c, i) => candidateMap.set(`A${i + 1}`, c));
+
+  const usedIds = new Set<string>();
   const finalItems: DailyItemRow[] = [];
   const compactDate = dateKey.replaceAll("-", "");
 
   for (const raw of digest.items) {
-    const idx = Number(raw.idx);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= candidates.length || usedIdx.has(idx)) continue;
-    usedIdx.add(idx);
-    const src = candidates[idx];
+    const key = String(raw.id || "").trim().toUpperCase();
+    const src = candidateMap.get(key);
+    if (!src || usedIds.has(key)) continue;
+    usedIds.add(key);
     const rank = finalItems.length + 1;
     const cat = ALLOWED_DAILY_CATS.has(raw.category) ? raw.category : src.tier === "T1" ? "研究前沿" : "行业动态";
     finalItems.push({
